@@ -283,10 +283,10 @@ class SQLiteWorkbenchApp:
         in_txn = self.manager.in_transaction
         self.toolbar.set_transaction_state(in_transaction=in_txn, connected=connected)
         if in_txn:
-            if not self.txn_banner.winfo_ismapped():
+            if self.txn_banner.winfo_manager() != "pack":
                 self.txn_banner.pack(side=tk.TOP, fill=tk.X, before=self.kpi_strip)
         else:
-            if self.txn_banner.winfo_ismapped():
+            if self.txn_banner.winfo_manager() == "pack":
                 self.txn_banner.pack_forget()
 
     def begin_transaction(self) -> None:
