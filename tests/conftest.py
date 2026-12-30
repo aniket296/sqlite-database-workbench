@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import tkinter as tk
 from typing import Iterator
 
 import pytest
@@ -10,6 +11,33 @@ import pytest
 from src.core.query_engine import QueryWorkbenchEngine
 from src.core.schema_introspector import SchemaIntrospector
 from src.core.sqlite_manager import SQLiteConnectionManager
+from src.gui.styles import apply_studio_theme
+
+
+@pytest.fixture(scope="session")
+def tk_root() -> Iterator[tk.Tk]:
+    """Single session-scoped hidden Tk root to avoid Tcl re-init bugs on Windows/Python 3.14."""
+    root = tk.Tk()
+    root.withdraw()
+    apply_studio_theme(root)
+    yield root
+    try:
+        root.destroy()
+    except tk.TclError:
+        pass
+
+
+@pytest.fixture()
+def tk_window(tk_root: tk.Tk) -> Iterator[tk.Toplevel]:
+    """Isolated hidden Toplevel window per GUI test, cleanly destroyed on teardown."""
+    win = tk.Toplevel(tk_root)
+    win.withdraw()
+    yield win
+    try:
+        if win.winfo_exists():
+            win.destroy()
+    except tk.TclError:
+        pass
 
 
 @pytest.fixture()
